@@ -1,1 +1,3 @@
-fastapi\nuvicorn[standard]\ngoogle-genai\n
+fastapi
+uvicorn[standard]
+google-genai
