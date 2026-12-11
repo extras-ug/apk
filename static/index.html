@@ -1,55 +1,27 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Elijah AI</title>
-  <style>
-    :root{color-scheme:dark;--bg:#101512;--panel:#18221c;--line:#2b3a30;--green:#2f8b59;--text:#eef5ef;--muted:#a8b7ac}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,Arial;min-height:100vh;display:flex;flex-direction:column}
-    header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-    .logo{width:38px;height:38px;border-radius:12px;background:var(--green);display:grid;place-items:center;font-weight:800}
-    header small{display:block;color:var(--muted);margin-top:2px}
-    main{width:min(900px,100%);margin:0 auto;flex:1;padding:24px 16px;display:flex;flex-direction:column}
-    #status{color:var(--muted);font-size:13px;margin-bottom:16px}
-    #messages{flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:20px}
-    .msg{max-width:85%;padding:13px 16px;border:1px solid var(--line);border-radius:16px;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
-    .user{align-self:flex-end;background:#203b2b}.assistant{align-self:flex-start;background:var(--panel)}
-    form{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:16px}
-    textarea{flex:1;resize:vertical;min-height:48px;max-height:160px;background:transparent;color:var(--text);border:0;outline:0;font:inherit;padding:10px}
-    button{border:0;border-radius:12px;background:var(--green);color:white;padding:0 20px;font-weight:700;cursor:pointer}
-    button:disabled{opacity:.5;cursor:wait}.hint{color:var(--muted);font-size:12px;margin:10px 4px}
-    @media(max-width:540px){.msg{max-width:95%}form{gap:5px}button{padding:0 14px}}
-  </style>
-</head>
-<body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elijah AI</title>
+<style>
+:root{color-scheme:dark;--bg:#101512;--panel:#18221c;--line:#2b3a30;--green:#2f8b59;--text:#eef5ef;--muted:#a8b7ac}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,Arial;min-height:100vh;display:flex;flex-direction:column}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:12px;background:var(--green);display:grid;place-items:center;font-weight:800}
+header small{display:block;color:var(--muted);margin-top:2px}main{width:min(900px,100%);margin:0 auto;flex:1;padding:24px 16px;display:flex;flex-direction:column}
+#status{color:var(--muted);font-size:13px;margin-bottom:16px}#messages{flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:20px}
+.msg{max-width:85%;padding:13px 16px;border:1px solid var(--line);border-radius:16px;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#203b2b}.assistant{align-self:flex-start;background:var(--panel)}
+form{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:16px}
+textarea{flex:1;resize:vertical;min-height:48px;max-height:160px;background:transparent;color:var(--text);border:0;outline:0;font:inherit;padding:10px}
+button{border:0;border-radius:12px;background:var(--green);color:white;padding:0 20px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.hint{color:var(--muted);font-size:12px;margin:10px 4px}@media(max-width:540px){.msg{max-width:95%}form{gap:5px}button{padding:0 14px}}
+</style></head><body>
 <header><div class="logo">E</div><div><strong>Elijah AI</strong><small>Python-powered AI assistant</small></div></header>
-<main>
-  <div id="status">Connecting to server…</div>
-  <section id="messages" aria-live="polite">
-    <div class="msg assistant">Hello! I'm Elijah AI. Ask me a question to get started.</div>
-  </section>
-  <form id="chat">
-    <textarea id="input" placeholder="Message Elijah AI…" required maxlength="8000"></textarea>
-    <button id="send" type="submit">Send</button>
-  </form>
-  <div class="hint">AI responses can be incorrect. Avoid sharing passwords or private information.</div>
-</main>
+<main><div id="status">Connecting to server…</div><section id="messages" aria-live="polite"><div class="msg assistant">Hello! I'm Elijah AI. Ask me a question to get started.</div></section>
+<form id="chat"><textarea id="input" placeholder="Message Elijah AI…" required maxlength="8000"></textarea><button id="send" type="submit">Send</button></form>
+<div class="hint">AI responses can be incorrect. Avoid sharing passwords or private information.</div></main>
 <script>
-const messages=document.getElementById('messages'), form=document.getElementById('chat');
-const input=document.getElementById('input'), send=document.getElementById('send'), statusEl=document.getElementById('status');
-let history=[];
-function add(text,who){const div=document.createElement('div');div.className='msg '+who;div.textContent=text;messages.appendChild(div);div.scrollIntoView({behavior:'smooth',block:'end'});}
-fetch('/api/status').then(r=>r.json()).then(d=>{statusEl.textContent=d.ai_configured?'Server online · AI configured':'Server online · Add GEMINI_API_KEY in Render to enable AI';}).catch(()=>{statusEl.textContent='Could not reach the server.';});
-form.addEventListener('submit',async e=>{
- e.preventDefault();const message=input.value.trim();if(!message)return;
- add(message,'user');input.value='';send.disabled=true;send.textContent='…';
- try{
-  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});
-  const data=await res.json();if(!res.ok)throw new Error(data.detail||'Request failed');
-  add(data.reply,'assistant');history.push({role:'user',text:message},{role:'model',text:data.reply});history=history.slice(-12);
- }catch(err){add('Error: '+err.message,'assistant');}
- finally{send.disabled=false;send.textContent='Send';input.focus();}
-});
-</script>
-</body></html>
+const messages=document.getElementById('messages'),form=document.getElementById('chat'),input=document.getElementById('input'),send=document.getElementById('send'),statusEl=document.getElementById('status');let history=[];
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});}
+fetch('/api/status').then(r=>r.json()).then(d=>statusEl.textContent=d.ai_configured?'Server online · AI configured':'Server online · Add GEMINI_API_KEY in Render Environment to enable AI').catch(()=>statusEl.textContent='Could not reach server.');
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,'user');input.value='';send.disabled=true;send.textContent='…';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed');add(d.reply,'assistant');history.push({role:'user',text:message},{role:'model',text:d.reply});history=history.slice(-12);}
+catch(err){add('Error: '+err.message,'assistant');}finally{send.disabled=false;send.textContent='Send';input.focus();}});
+</script></body></html>
