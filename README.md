@@ -1,35 +1,36 @@
-# Python API for GitHub + Render
+# Elijah AI — Render + GitHub
 
-A small FastAPI starter that you can upload to a GitHub repository and deploy on Render.
+A simple web chat powered by FastAPI and Google's Gemini API.
 
-## Files
+## Upload
+Upload the contents of this folder to the **root** of the GitHub repository connected to your Render service. Keep `render.yaml` at the repository root, not inside `.github/workflows/`.
 
-- `app.py` — Python API.
-- `requirements.txt` — Python packages Render installs.
-- `render.yaml` — Render deployment configuration.
+## Render settings
+Use a **Python 3** Web Service (not Docker):
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
 
-## Upload to GitHub
+If the existing Render service was created with Docker runtime, create a new Python Web Service or change/recreate it with Python runtime.
 
-1. Create or open a GitHub repository.
-2. Choose **Add file → Upload files**.
-3. Upload the three files in this folder (not the ZIP itself, unless you want to keep it as an archive).
-4. Commit the files to your repository's default branch.
+## Configure Gemini
+1. Create a Gemini API key in Google AI Studio.
+2. In Render, open the service → Environment.
+3. Add `GEMINI_API_KEY` as a secret environment variable and paste the key as its value.
+4. Save changes and redeploy.
+5. Optional: add `GEMINI_MODEL` with value `gemini-2.5-flash`.
 
-## Deploy on Render
+Never put the API key in GitHub or in frontend JavaScript.
 
-1. Sign in at https://render.com/ using GitHub.
-2. Choose **New → Blueprint** if you want Render to read `render.yaml`, or **New → Web Service** and select the repository.
-3. If creating a Web Service manually, use:
-   - Runtime: Python
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
-4. Deploy.
-
-After deployment, open your Render service URL:
-- `/` — status message
+## Endpoints
+- `/` — chat webpage
 - `/health` — health check
-- `/calculate?a=10&b=20` — example calculation
+- `/api/status` — reports whether an API key is configured (does not reveal it)
+- `POST /api/chat` — sends a message and recent conversation context to Gemini
 
-## Notes
+Example request:
+```json
+{"message":"Explain what an API is","history":[]}
+```
 
-The free plan and availability are subject to Render's current limits. This starter runs a lightweight API; it does not include or train an AI model.
+The app sends recent conversation context with each request. It does not store chats in a database, and does not train a model. Provider usage and limits apply.
